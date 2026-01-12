@@ -22,6 +22,7 @@ class Command(BaseCommand):
         while True:
             try:
                 line = ser.readline().decode('utf-8').strip()
+                # check if it's in the RFID rows?
                 if line:
                     self.stdout.write(f"Received: {line}")
                     # Create log entry
@@ -35,6 +36,8 @@ class Command(BaseCommand):
                             log_entry.save()
                             # Send to Discord
                             webhook = Webhook.objects.first()
+
+                            ser.write(b"GRANTED")
                             if webhook:
                                 payload = {"content": f"RFID Tag Detected: {tag.name} (Tag: {tag.tag_id})"}
                                 requests.post(webhook.url, json=payload)
@@ -42,6 +45,7 @@ class Command(BaseCommand):
                                 log_entry.save()
                         except RFIDTag.DoesNotExist:
                             self.stdout.write(f"Unknown tag: {line}")
+                            ser.write(b"DENIED")
                     else:
                         # Just log the message
                         pass
